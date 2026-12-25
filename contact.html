@@ -1,0 +1,293 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contact | RedactInfoFromDoc.com</title><meta name="description" content="Contact RedactInfoFromDoc.com."><link rel="canonical" href="https://redactinfofromdoc.com/contact.html">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;800&display=swap" rel="stylesheet"><style>
+:root{color-scheme:light;--bg:#eef0f3;--card:#fff;--ink:#0d0f12;--mute:#545b66;--line:#c9ced6;--hi:#ffd400}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#14171c;--card:#1f242b;--ink:#f1f3f5;--mute:#a7afba;--line:#3b424d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Public Sans',system-ui,sans-serif}
+header,main,footer{max-width:960px;margin:auto;padding:12px 16px}
+header,.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{font-weight:800;margin-right:auto}
+.brand small{background:#000;color:#fff;padding:2px 6px;margin-left:6px}
+button,.btn,input{font:600 14px 'Public Sans',system-ui,sans-serif;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);text-decoration:none;cursor:pointer}
+.primary{background:var(--hi);color:#000;border-color:var(--hi)}
+button:disabled{opacity:.45;cursor:default}
+h1{font-size:clamp(1.8rem,5vw,3rem);line-height:1.1;margin:24px 0 8px}
+.sample{color:var(--mute)}.sample b{background:#000;color:#000;user-select:none;border:1px solid var(--line)}
+#drop{display:block;border:2px dashed var(--mute);background:var(--card);padding:48px 16px;text-align:center;cursor:pointer}
+#drop.over{border-color:var(--hi);border-style:solid}
+#msg{min-height:1.5em;font-weight:600}
+canvas{display:block;max-width:100%;height:auto;margin:12px auto;background:#fff;touch-action:none;cursor:crosshair;box-shadow:0 0 0 1px var(--line)}
+[hidden]{display:none!important}
+.ad{min-height:90px;margin:16px 0}
+body.pro .ad{display:none}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);max-width:420px;width:92%;padding:20px}
+dialog input{width:100%;margin-bottom:8px;cursor:text}
+.plans a{display:block;margin:6px 0}
+
+header.top{max-width:none;position:sticky;top:0;z-index:5;background:#0b1020;color:#fff;padding:12px max(16px,calc(50% - 540px))}
+.top a{color:#fff;text-decoration:none;font-size:14px}.top .brand{font-size:17px}.top button:not(.primary){background:none;color:#fff;border-color:#3a4260}
+.top nav{display:flex;gap:16px;flex-wrap:wrap;margin-right:8px}
+.hero{background:radial-gradient(ellipse at top,#1d2850,#0b1020 70%);color:#fff;text-align:center;padding:64px 16px}
+.hero h1{max-width:760px;margin:0 auto 16px}.hero p{max-width:600px;margin:0 auto;color:#c5cbe0;font-size:18px}
+main{max-width:1080px;padding:24px 16px}h2{font-size:1.7rem;margin-top:48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:24px;color:inherit;text-decoration:none}
+.box h3{margin-top:0}.price{font-size:2.4rem;font-weight:800;margin:0}.best{border:2px solid var(--hi)}
+.prose{max-width:720px}footer{max-width:1080px;border-top:1px solid var(--line);margin-top:48px}footer a{color:inherit;margin-right:16px}
+</style></head><body>
+<header class="top"><a class="brand" href="index.html">RedactInfoFromDoc.com</a><nav><a href="index.html">Home</a><a href="blog/index.html">Blog</a><a href="how-it-works.html">How it works</a><a href="pricing.html">Premium</a><a href="about.html">About</a><a href="contact.html">Contact</a></nav><a id="donate" target="_blank" rel="noopener">Donate</a><button id="loginBtn">Pro Login</button><button id="upBtn" class="primary">Upgrade Unlimited</button></header>
+<div class="hero"><h1>Contact us</h1><p>Questions about a license, a bug or a feature.</p></div><main><div class="prose"><p>Email <a href="mailto:hello@redactinfofromdoc.com">hello@redactinfofromdoc.com</a>. Don’t attach unredacted documents or post your license key publicly.</p></div></main>
+<footer><a href="pdf.html">Redact PDF</a><a href="image.html">Redact images</a><a href="bank-statement.html">Bank statements</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><p>Files stay on your device.</p></footer><dialog id="login">
+  <h2>Pro Login</h2>
+  <input id="email" type="email" placeholder="Email used at checkout" autocomplete="email">
+  <input id="key" placeholder="License key">
+  <p id="loginMsg" role="status"></p>
+  <button id="doLogin" class="primary">Log in</button> <button data-close>Close</button>
+</dialog>
+<dialog id="pricing">
+  <h2>Unlimited files, no ads</h2>
+  <div class="plans" id="plans"></div>
+  <p>After paying, your license key arrives by email. Use it in Pro Login.</p>
+  <button data-close>Close</button>
+</dialog>
+
+<script src="config.js"></script><script>(() => {
+const CONFIG = window.CONFIG || {storeId:0,variantIds:[],api:'https://api.lemonsqueezy.com/v1/licenses/',donate:'#',plans:[]};
+
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.10.38/';
+const $ = id => document.getElementById(id) || document.createElement(id === 'cv' ? 'canvas' : 'div');
+const cv = $('cv'), ctx = cv.getContext('2d');
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+  set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+let doc = null, pages = 0, page = 0, boxes = [], base = null, drag = null,
+    counted = false, busy = false, pro = null, name = 'document';
+
+/* ---------- free limit and Pro ---------- */
+const today = () => 'used-' + new Date().toLocaleDateString('en-CA');
+const used = () => store.get(today()) || 0;
+const live = p => p && (!p.expires || Date.parse(p.expires) > Date.now());
+function status(){
+  if (pro && !live(pro)) { pro = null; store.set('pro', null); $('msg').textContent = 'Your plan expired. Choose Upgrade Unlimited to renew.'; }
+  document.body.classList.toggle('pro', !!pro);
+  $('status').textContent = pro ? `Pro Active (${pro.email}): unlimited files` : `Free Plan: ${Math.max(0, 5 - used())} of 5 files remaining today`;
+  $('logout').hidden = !pro;
+}
+async function ls(action, data){
+  const r = await fetch(CONFIG.api + action, { method:'POST', headers:{Accept:'application/json'}, body:new URLSearchParams(data) });
+  if (r.status >= 500 || r.status === 429) throw new Error('unavailable');
+  return r.json();
+}
+const ours = (d, email) => d.meta && d.meta.store_id === CONFIG.storeId &&
+  CONFIG.variantIds.includes(d.meta.variant_id) && d.meta.customer_email.trim().toLowerCase() === email;
+
+$('doLogin').onclick = async () => {
+  const email = $('email').value.trim().toLowerCase(), key = $('key').value.trim(), out = $('loginMsg');
+  if (!email || !key) { out.textContent = 'Enter both your email and license key.'; return; }
+  out.textContent = 'Checking…'; $('doLogin').disabled = true;
+  try {
+    const check = await ls('validate', { license_key:key });
+    if (check.license_key?.status === 'expired') out.textContent = 'This plan has expired. Choose Upgrade Unlimited to renew.';
+    else if (!check.valid || !ours(check, email)) out.textContent = 'That email and key don’t match an active plan.';
+    else {
+      const a = await ls('activate', { license_key:key, instance_name:'Browser ' + new Date().toISOString() });
+      if (!a.activated) out.textContent = a.error || 'Activation failed.';
+      else {
+        pro = { email, key, instance:a.instance.id, expires:a.license_key.expires_at };
+        store.set('pro', pro); status(); $('login').close(); out.textContent = '';
+      }
+    }
+  } catch { out.textContent = 'Couldn’t reach the license server. Check your connection and try again.'; }
+  $('doLogin').disabled = false;
+};
+$('logout').onclick = async () => {
+  const p = pro; pro = null; store.set('pro', null); status();
+  try { await ls('deactivate', { license_key:p.key, instance_id:p.instance }); } catch {}
+};
+async function revalidate(){
+  const p = store.get('pro'); if (!p) return;
+  if (live(p)) pro = p;
+  status();
+  try {
+    const d = await ls('validate', { license_key:p.key, instance_id:p.instance });
+    if (d.valid && ours(d, p.email)) { pro = { ...p, expires:d.license_key.expires_at }; store.set('pro', pro); }
+    else { pro = null; store.set('pro', null); $('msg').textContent = 'Your plan is no longer active. Renew or log in again.'; }
+  } catch {} // offline: keep cached access until its expiry date
+  status();
+}
+
+/* ---------- files ---------- */
+function fit(w, h, scale){ return Math.min(scale, 4096 / Math.max(w, h)); }
+async function renderPage(i){
+  const c = document.createElement('canvas');
+  if (doc.image) {
+    const s = fit(doc.image.width, doc.image.height, 1);
+    c.width = Math.round(doc.image.width * s); c.height = Math.round(doc.image.height * s);
+    c.getContext('2d').drawImage(doc.image, 0, 0, c.width, c.height);
+    return { c, w:doc.image.width * .75, h:doc.image.height * .75 };
+  }
+  const pg = await doc.pdf.getPage(i + 1), one = pg.getViewport({ scale:1 });
+  const vp = pg.getViewport({ scale:Math.min(fit(one.width, one.height, 300 / 72), Math.sqrt(16e6 / (one.width * one.height))) });
+  c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+  await pg.render({ canvasContext:c.getContext('2d'), viewport:vp }).promise;
+  return { c, w:one.width, h:one.height };
+}
+function paint(target, c, list){
+  target.fillStyle = '#000';
+  for (const [x1,y1,x2,y2] of list) {
+    const x = Math.floor(x1 * c.width), y = Math.floor(y1 * c.height);
+    target.fillRect(x, y, Math.ceil(x2 * c.width) - x, Math.ceil(y2 * c.height) - y);
+  }
+}
+function draw(){
+  ctx.drawImage(base, 0, 0);
+  paint(ctx, cv, drag ? [...boxes[page], rect(drag)] : boxes[page]);
+}
+function lock(on){
+  busy = on;
+  document.querySelectorAll('#work button').forEach(b => b.disabled = on);
+  if (!on) { $('prev').disabled = page === 0; $('next').disabled = page >= pages - 1; }
+}
+async function show(i){
+  lock(true);
+  try {
+    const { c } = await renderPage(i);
+    page = i; base = c; cv.width = c.width; cv.height = c.height; draw();
+    $('pageNo').textContent = `Page ${i + 1} of ${pages}`;
+  } catch { $('msg').textContent = 'That page couldn’t be displayed.'; }
+  lock(false);
+}
+function reset(){
+  doc?.pdf?.destroy(); doc?.image?.close();
+  doc = base = drag = null; boxes = []; pages = page = 0; counted = false;
+  $('work').hidden = true; $('home').hidden = false; $('file').value = ''; $('msg').textContent = '';
+}
+async function open(f){
+  if (!f || busy) return;
+  const ext = f.name.split('.').pop().toLowerCase();
+  if (!['pdf','jpg','jpeg','png','webp'].includes(ext)) { $('msg').textContent = 'Unsupported format. Use PDF, JPG, PNG or WebP.'; return; }
+  status();
+  if (!pro && used() >= 5) { $('pricing').showModal(); return; }
+  reset(); busy = true; $('msg').textContent = 'Opening…';
+  try {
+    if (ext === 'pdf') {
+      const lib = await import(PDFJS + 'pdf.min.mjs');
+      lib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.mjs';
+      const cdn = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+      const pdf = await lib.getDocument({ data:await f.arrayBuffer(), isEvalSupported:false,
+        cMapUrl:cdn + 'cmaps/', cMapPacked:true, standardFontDataUrl:cdn + 'standard_fonts/' }).promise;
+      doc = { pdf, file:f }; pages = pdf.numPages;
+    } else { doc = { image:await createImageBitmap(f) }; pages = 1; }
+    name = f.name.replace(/\.[^.]+$/, '');
+    boxes = Array.from({ length:pages }, () => []);
+    $('home').hidden = true; $('work').hidden = false;
+    $('msg').textContent = pages > 50 ? 'Large document: export may be slow or run out of memory on a phone.' : '';
+    await show(0);
+  } catch (e) {
+    busy = false;
+    $('msg').textContent = e.name === 'PasswordException' ? 'This PDF is password-protected. Remove the password first, then try again.' : 'This file couldn’t be opened. It may be damaged.';
+  }
+}
+
+/* ---------- drawing ---------- */
+const clamp = v => Math.min(1, Math.max(0, v));
+function point(e){ const r = cv.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)]; }
+const rect = ([a,b]) => [Math.min(a[0],b[0]), Math.min(a[1],b[1]), Math.max(a[0],b[0]), Math.max(a[1],b[1])];
+cv.onpointerdown = e => { if (busy || !e.isPrimary || e.button) return; cv.setPointerCapture(e.pointerId); const p = point(e); drag = [p,p]; };
+cv.onpointermove = e => { if (drag && e.isPrimary) { drag[1] = point(e); draw(); } };
+cv.onpointerup = e => {
+  if (!drag || !e.isPrimary) return;
+  drag[1] = point(e); const r = rect(drag); drag = null;
+  if ((r[2]-r[0]) * cv.width > 3 && (r[3]-r[1]) * cv.height > 3) boxes[page].push(r);
+  draw();
+};
+cv.onpointercancel = () => { drag = null; draw(); };
+
+/* ---------- export ---------- */
+async function redactPdf(mupdf, bytes, boxes){
+  const d = mupdf.Document.openDocument(bytes, 'application/pdf');
+  d.bake(true, true); // turn form fields and comments into page content so they can be removed
+  const P = mupdf.PDFPage;
+  for (let i = 0; i < boxes.length; i++) {
+    const pg = d.loadPage(i), obj = pg.getObject();
+    for (const k of ['Thumb','PieceInfo','Metadata']) obj.delete(k);
+    if (!boxes[i].length) continue;
+    const [x0,y0,x1,y1] = pg.getBounds(), w = x1 - x0, h = y1 - y0;
+    for (const [a,b,c,e] of boxes[i]) pg.createAnnotation('Redact').setRect([x0 + a*w, y0 + b*h, x0 + c*w, y0 + e*h]);
+    pg.applyRedactions(true, P.REDACT_IMAGE_PIXELS, P.REDACT_LINE_ART_REMOVE_IF_COVERED, P.REDACT_TEXT_REMOVE);
+  }
+  const t = d.getTrailer(), root = t.get('Root');
+  t.delete('Info');
+  for (const k of ['Metadata','Outlines','Names','StructTreeRoot','MarkInfo','PieceInfo','AA','OpenAction','AF']) root.delete(k);
+  return d.saveToBuffer('garbage=4,compress').asUint8Array();
+}
+function allow(){
+  status();
+  if (pro || counted) return true;
+  if (used() >= 5) { $('pricing').showModal(); return false; }
+  return true;
+}
+function count(){ if (!pro && !counted) { store.set(today(), used() + 1); counted = true; status(); } }
+function save(blob, file){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$('dlPdf').onclick = async () => {
+  if (!allow()) return;
+  lock(true);
+  try {
+    if (!doc.image) {
+      $('msg').textContent = 'Removing covered content…';
+      const mupdf = await import('https://cdn.jsdelivr.net/npm/mupdf@1.28.6/dist/mupdf.js');
+      const bytes = await redactPdf(mupdf, await doc.file.arrayBuffer(), boxes);
+      save(new Blob([bytes], { type:'application/pdf' }), name + '-redacted.pdf'); count();
+      $('msg').textContent = 'Downloaded. Search it for a word you covered before sharing.';
+      lock(false); return;
+    }
+    let out;
+    for (let i = 0; i < pages; i++) {
+      $('msg').textContent = `Flattening page ${i + 1} of ${pages}…`;
+      const { c, w, h } = await renderPage(i);
+      paint(c.getContext('2d'), c, boxes[i]);
+      const o = w > h ? 'l' : 'p';
+      if (!out) out = new jspdf.jsPDF({ unit:'pt', format:[w,h], orientation:o, compress:true });
+      else out.addPage([w,h], o);
+      out.addImage(c.toDataURL('image/jpeg', .95), 'JPEG', 0, 0, w, h);
+      c.width = c.height = 0;
+    }
+    save(out.output('blob'), name + '-redacted.pdf'); count();
+    $('msg').textContent = 'Downloaded. Open it and check every page before sharing.';
+  } catch { $('msg').textContent = 'Export failed, possibly from low memory. Try a smaller file or a computer.'; }
+  lock(false);
+};
+$('dlPng').onclick = () => {
+  if (!allow()) return;
+  draw(); cv.toBlob(b => { if (b) { save(b, `${name}-redacted-p${page+1}.png`); count(); } }, 'image/png');
+};
+
+/* ---------- wiring ---------- */
+$('file').onchange = e => open(e.target.files[0]);
+for (const t of ['dragover','drop']) addEventListener(t, e => {
+  e.preventDefault();
+  $('drop').classList.toggle('over', t === 'dragover');
+  if (t === 'drop' && document.getElementById('drop')) open(e.dataTransfer.files[0]);
+});
+$('prev').onclick = () => show(page - 1);
+$('next').onclick = () => show(page + 1);
+$('undo').onclick = () => { boxes[page].pop(); draw(); };
+$('clear').onclick = () => { boxes[page] = []; draw(); };
+$('reset').onclick = reset;
+$('loginBtn').onclick = () => $('login').showModal();
+$('upBtn').onclick = () => $('pricing').showModal();
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+$('donate').href = CONFIG.donate;
+for (const [label, url] of CONFIG.plans) {
+  const a = Object.assign(document.createElement('a'), { className:'btn', textContent:label, href:url, target:'_blank', rel:'noopener' });
+  $('plans').append(a);
+}
+status(); revalidate();
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => $('pricing').showModal());
+})();
+</script></body></html>
